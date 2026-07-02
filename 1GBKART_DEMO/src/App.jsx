@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { CartProvider, useCart } from './context/CartContext'
+import { AuthProvider } from './context/AuthContext'
 import SplashScreen from './components/SplashScreen'
 import Navbar from './components/Navbar'
 import HeroCarousel from './components/sections/HeroCarousel'
@@ -23,6 +24,10 @@ import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
 import BuyerDashboard from './pages/BuyerDashboard'
 import SellerDashboard from './pages/SellerDashboard'
+import ProfilePage from './pages/ProfilePage'
+import OrdersPage from './pages/OrdersPage'
+import WishlistPage from './pages/WishlistPage'
+import SupportPage from './pages/SupportPage'
 
 import './index.css'
 
@@ -109,6 +114,10 @@ function AppRoutes() {
       <Route path="/cart" element={<CartPage />} />
       <Route path="/dashboard/buyer" element={<BuyerDashboard />} />
       <Route path="/dashboard/seller" element={<SellerDashboard />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/orders" element={<OrdersPage />} />
+      <Route path="/wishlist" element={<WishlistPage />} />
+      <Route path="/support" element={<SupportPage />} />
     </Routes>
   )
 }
@@ -121,9 +130,11 @@ export default function App() {
       <div className="min-h-screen bg-[#f8fafc] antialiased">
         {!ready && <SplashScreen onDone={() => setReady(true)} />}
         {ready && (
-          <CartProvider>
-            <AppRoutes />
-          </CartProvider>
+          <AuthProvider>
+            <CartProvider>
+              <AppRoutes />
+            </CartProvider>
+          </AuthProvider>
         )}
       </div>
     </BrowserRouter>

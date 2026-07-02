@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, Zap } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 function GoogleIcon() {
   return (
@@ -21,14 +22,16 @@ const tabs = [
 
 export default function LoginPage() {
   const [tab, setTab] = useState('buyer')
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+  const [mode, setMode] = useState('signin')
   const [showPass, setShowPass] = useState(false)
   const [form, setForm] = useState({ email: '', password: '' })
   const navigate = useNavigate()
+  const { login } = useAuth()
   const active = tabs.find(t => t.id === tab)
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    login(tab)
     navigate(tab === 'seller' ? '/dashboard/seller' : '/dashboard/buyer')
   }
 
