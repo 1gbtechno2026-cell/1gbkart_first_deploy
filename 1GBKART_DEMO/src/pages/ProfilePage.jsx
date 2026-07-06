@@ -19,7 +19,7 @@ const SIDEBAR = [
     items: [
       { id: 'personal',   label: 'Personal Information', icon: <User size={15} />      },
       { id: 'pan',        label: 'PAN & TAN',            icon: <FileText size={15} />  },
-      { id: 'gst',        label: 'GST + Address Info',   icon: <Building2 size={15} /> },
+      { id: 'gst',        label: 'GST & Address Info',   icon: <Building2 size={15} /> },
       { id: 'addresses',  label: 'Manage Addresses',     icon: <MapPin size={15} />    },
     ],
   },
@@ -113,7 +113,7 @@ function PanSection() {
   )
 }
 
-// ─── GST + Address + Info ─────────────────────────────────────────────────────
+// ─── GST & Address + Info ─────────────────────────────────────────────────────
 function GstSection() {
   const [edit, setEdit] = useState(false)
   const [gstList, setGstList] = useState([

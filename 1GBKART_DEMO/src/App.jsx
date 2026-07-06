@@ -15,6 +15,7 @@ import SuggestedProducts from './components/sections/SuggestedProducts'
 import QuickViewModal from './components/QuickViewModal'
 import CartDrawer from './components/CartDrawer'
 import Footer from './components/Footer'
+import BottomNav from './components/BottomNav'
 
 import LoginPage from './pages/LoginPage'
 import BuyerRegisterPage from './pages/BuyerRegisterPage'
@@ -133,6 +134,8 @@ export default function App() {
           <AuthProvider>
             <CartProvider>
               <AppRoutes />
+              <div className="h-16 md:hidden" />
+              <BottomNav />
             </CartProvider>
           </AuthProvider>
         )}

@@ -170,7 +170,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [lastY, setLastY] = useState(0)
   const [visible, setVisible] = useState(true)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
 
@@ -278,61 +277,8 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile cart */}
-          <Link to="/cart" className="md:hidden relative p-2 rounded-xl hover:bg-slate-50">
-            <ShoppingCart size={22} className="text-[#2D9DBB]" />
-            {count > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2D9DBB] text-white text-[9px] font-bold flex items-center justify-center">
-                {count}
-              </span>
-            )}
-          </Link>
-
-          <button onClick={() => setMobileOpen(o => !o)} className="md:hidden p-2 rounded-xl hover:bg-slate-50">
-            {mobileOpen ? <X size={22} className="text-slate-600" /> : <Menu size={22} className="text-slate-600" />}
-          </button>
         </div>
       </div>
-
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }} className="md:hidden bg-white border-t border-slate-100 overflow-hidden">
-            <div className="px-4 py-3 flex flex-col gap-1">
-              {user && (
-                <div className="flex items-center gap-3 px-2 py-3 border-b border-slate-100 mb-1">
-                  <div className="w-8 h-8 rounded-full bg-[#2D9DBB]/15 flex items-center justify-center shrink-0">
-                    <User size={15} className="text-[#2D9DBB]" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-black text-slate-900">{user.name}</p>
-                    <p className="text-[10px] text-slate-400 capitalize">{user.role}</p>
-                  </div>
-                </div>
-              )}
-              {[
-                { label: user ? 'My Profile' : 'Login / Register', icon: '👤', to: user ? '/profile' : '/login'  },
-                { label: 'My Orders',  icon: '📦', to: '/orders'   },
-                { label: 'Wishlist',   icon: '❤️', to: '/wishlist' },
-                { label: 'Support',    icon: '🎧', to: '/support'  },
-                ...(user ? [{ label: 'My Dashboard', icon: '📊', to: user.role === 'seller' ? '/dashboard/seller' : '/dashboard/buyer' }] : []),
-              ].map(l => (
-                <Link key={l.label} to={l.to} onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 text-sm font-medium text-slate-700 px-2 py-3 border-b border-slate-50 hover:text-[#2D9DBB] transition-colors">
-                  <span className="text-base">{l.icon}</span> {l.label}
-                </Link>
-              ))}
-              {user && (
-                <button onClick={() => { logout(); navigate('/login'); setMobileOpen(false) }}
-                  className="flex items-center gap-3 text-sm font-medium text-red-500 px-2 py-3 hover:bg-red-50 transition-colors w-full text-left">
-                  <LogOut size={16} /> Logout
-                </button>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.header>
   )
 }
