@@ -3,19 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Home, Package, User, Grid3X3, ShoppingCart, Heart,
-  Headphones, LayoutDashboard, ChevronDown, LogOut,
-  Bell, MapPin, FileText, Shield, Wallet,
+  Headphones, LayoutDashboard, LogOut, Bell,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
-
-const PROFILE_SUB_ITEMS = [
-  { label: 'Personal Info',       icon: <User size={15} />,     to: '/profile' },
-  { label: 'PAN / TAN',           icon: <FileText size={15} />, to: '/profile' },
-  { label: 'My Address & GST',    icon: <MapPin size={15} />,   to: '/profile' },
-  { label: 'Security & Password', icon: <Shield size={15} />,   to: '/profile' },
-  { label: 'Bank Details',        icon: <Wallet size={15} />,   to: '/profile' },
-]
 
 export default function BottomNav() {
   const { count, wishlist } = useCart()
@@ -24,12 +15,10 @@ export default function BottomNav() {
   const navigate = useNavigate()
   const [accountOpen, setAccountOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [profileExpanded, setProfileExpanded] = useState(false)
 
   useEffect(() => {
     setAccountOpen(false)
     setMenuOpen(false)
-    setProfileExpanded(false)
   }, [location.pathname])
 
   const isActive = (path) => location.pathname === path
@@ -86,43 +75,18 @@ export default function BottomNav() {
 
                 <div className="max-h-[55vh] overflow-y-auto">
                   {/* My Dashboard */}
-                  <Link to={user.role === 'seller' ? '/dashboard/seller' : '/dashboard/buyer'}
+                  <Link to="/dashboard/buyer"
                     className="flex items-center gap-3 px-5 py-4 text-sm text-slate-700 border-b border-slate-50 active:bg-slate-50">
                     <LayoutDashboard size={18} className="text-slate-400" />
                     <span className="font-semibold">My Dashboard</span>
                   </Link>
 
-                  {/* My Profile accordion */}
-                  <button
-                    onClick={() => setProfileExpanded(o => !o)}
-                    className="w-full flex items-center justify-between px-5 py-4 text-sm border-b border-slate-50"
-                  >
-                    <span className="flex items-center gap-3">
-                      <User size={18} className="text-slate-400" />
-                      <span className={`font-semibold ${profileExpanded ? 'text-[#2D9DBB]' : 'text-slate-700'}`}>My Profile</span>
-                    </span>
-                    <ChevronDown size={16} className={`text-slate-400 transition-transform duration-200 ${profileExpanded ? 'rotate-180 text-[#2D9DBB]' : ''}`} />
-                  </button>
-
-                  <AnimatePresence>
-                    {profileExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.18 }}
-                        className="overflow-hidden bg-slate-50/70"
-                      >
-                        {PROFILE_SUB_ITEMS.map(item => (
-                          <Link key={item.label} to={item.to}
-                            className="flex items-center gap-3 pl-14 pr-5 py-3.5 text-sm text-slate-600 hover:text-[#2D9DBB] border-b border-slate-100 last:border-0 active:bg-slate-100">
-                            <span className="text-slate-400">{item.icon}</span>
-                            {item.label}
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* My Profile */}
+                  <Link to="/profile"
+                    className="flex items-center gap-3 px-5 py-4 text-sm text-slate-700 border-b border-slate-50 active:bg-slate-50">
+                    <User size={18} className="text-slate-400" />
+                    <span className="font-semibold">My Profile</span>
+                  </Link>
 
                   {/* Notification */}
                   <Link to="/notifications"

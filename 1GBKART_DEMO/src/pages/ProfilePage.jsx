@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   User, Building2, Mail, Phone, CreditCard, FileText,
   MapPin, Landmark, Plus, Edit2, Check, X, ChevronRight,
-  LogOut, LayoutDashboard, ShoppingBag, ArrowLeft, Shield,
+  LogOut, ShoppingBag, ArrowLeft, Shield,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -20,7 +20,6 @@ const SIDEBAR = [
       { id: 'personal',   label: 'Personal Information', icon: <User size={15} />      },
       { id: 'pan',        label: 'PAN & TAN',            icon: <FileText size={15} />  },
       { id: 'gst',        label: 'GST & Address Info',   icon: <Building2 size={15} /> },
-      { id: 'addresses',  label: 'Manage Addresses',     icon: <MapPin size={15} />    },
     ],
   },
   {
@@ -113,58 +112,188 @@ function PanSection() {
   )
 }
 
-// ─── GST & Address + Info ─────────────────────────────────────────────────────
+const INDIAN_STATES = [
+  'Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat',
+  'Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh',
+  'Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan',
+  'Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal',
+  'Delhi','Jammu & Kashmir','Ladakh','Puducherry','Chandigarh',
+]
+
+const EMPTY_GST = { label: '', gstName: '', gstNo: '', pincode: '', locality: '', address: '', city: '', state: '', landmark: '', altPhone: '' }
+
+// ─── GST & Saved GST ──────────────────────────────────────────────────────────
 function GstSection() {
-  const [edit, setEdit] = useState(false)
   const [gstList, setGstList] = useState([
-    { gstName: 'RS Electronics Pvt Ltd', gstNo: '27AADCB2230M1ZR', gstAddress: 'Shop 14, Electronics Market, Grant Road, Mumbai 400007' },
+    {
+      label: 'Office',
+      gstName: 'RS Electronics Pvt Ltd',
+      gstNo: '27AADCB2230M1ZR',
+      pincode: '400007',
+      locality: 'Grant Road',
+      address: 'Shop 14, Electronics Market',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      landmark: '',
+      altPhone: '',
+    },
   ])
-  const [addrList, setAddrList] = useState([
-    { tag: 'Office',    address: 'Shop 14, Electronics Market, Grant Road, Mumbai 400007' },
-    { tag: 'Warehouse', address: 'Plot 22, MIDC Industrial Area, Thane 400601'            },
-  ])
+  const [addOpen, setAddOpen] = useState(false)
+  const [form, setForm] = useState(EMPTY_GST)
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
+
+  const handleSave = () => {
+    if (!form.label || !form.gstName || !form.gstNo) return
+    setGstList(l => [...l, form])
+    setForm(EMPTY_GST)
+    setAddOpen(false)
+  }
+
+  const handleRemove = (i) => setGstList(l => l.filter((_, idx) => idx !== i))
 
   return (
     <>
-      {/* GST entries */}
-      {gstList.map((g, i) => (
-        <SectionCard key={i} title={`GST Details ${gstList.length > 1 ? i + 1 : ''}`} editing={edit} onEdit={() => setEdit(true)} onSave={() => setEdit(false)} onCancel={() => setEdit(false)}>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="GST Name"    value={g.gstName}    edit={edit} />
-            <Field label="GST Number"  value={g.gstNo}      edit={edit} />
-          </div>
-          <div className="mt-4">
-            <Field label="GST Address" value={g.gstAddress} edit={edit} />
-          </div>
-        </SectionCard>
-      ))}
-
-      {/* Add GST button */}
-      <button onClick={() => setGstList(l => [...l, { gstName: '', gstNo: '', gstAddress: '' }])}
-        className="flex items-center gap-2 px-4 py-2.5 border-2 border-dashed border-[#2D9DBB]/40 text-[#2D9DBB] text-sm font-bold rounded-xl hover:border-[#2D9DBB] hover:bg-[#2D9DBB]/5 transition-all mb-4 w-full justify-center">
-        <Plus size={14} /> Add GST
-      </button>
-
-      {/* Addresses */}
+      {/* Saved GST header */}
       <div className="bg-white rounded-2xl border border-slate-100 p-5 mb-4">
-        <p className="text-sm font-black text-slate-900 mb-4">Saved Addresses</p>
+        <p className="text-sm font-black text-slate-900 mb-4">Saved GST</p>
+
+        {gstList.length === 0 && (
+          <p className="text-xs text-slate-400 text-center py-4">No GST entries saved yet.</p>
+        )}
+
         <div className="space-y-3">
-          {addrList.map((a, i) => (
-            <div key={i} className="flex items-start gap-3 border border-slate-200 rounded-xl p-3">
-              <MapPin size={14} className="text-[#2D9DBB] mt-0.5 shrink-0" />
-              <div className="flex-1">
-                <span className="text-[10px] font-black text-[#2D9DBB] uppercase bg-[#2D9DBB]/10 px-2 py-0.5 rounded-lg mr-2">{a.tag}</span>
-                <p className="text-xs text-slate-600 mt-1">{a.address}</p>
+          {gstList.map((g, i) => (
+            <div key={i} className="flex items-start gap-3 border border-slate-200 rounded-xl p-4">
+              <MapPin size={15} className="text-[#2D9DBB] mt-0.5 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-[10px] font-black text-[#2D9DBB] uppercase bg-[#2D9DBB]/10 px-2 py-0.5 rounded-lg">{g.label}</span>
+                </div>
+                <p className="text-sm font-bold text-slate-800 leading-tight">{g.gstName}</p>
+                <p className="text-[11px] font-semibold text-slate-400 mt-0.5">{g.gstNo}</p>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  {g.address}{g.locality ? `, ${g.locality}` : ''}{g.city ? `, ${g.city}` : ''}{g.state ? `, ${g.state}` : ''}{g.pincode ? ` - ${g.pincode}` : ''}
+                </p>
               </div>
-              <button className="text-slate-300 hover:text-red-400 transition-colors"><X size={13} /></button>
+              <button onClick={() => handleRemove(i)} className="text-slate-300 hover:text-red-400 transition-colors shrink-0">
+                <X size={14} />
+              </button>
             </div>
           ))}
         </div>
-        <button onClick={() => setAddrList(l => [...l, { tag: 'New', address: '' }])}
-          className="mt-3 flex items-center gap-2 px-4 py-2.5 border-2 border-dashed border-slate-200 text-slate-500 text-sm font-bold rounded-xl hover:border-[#2D9DBB] hover:text-[#2D9DBB] transition-all w-full justify-center">
-          <Plus size={14} /> Add Address
+
+        {/* Add GST button */}
+        <button
+          onClick={() => setAddOpen(o => !o)}
+          className="mt-3 flex items-center gap-2 px-4 py-2.5 border-2 border-dashed border-[#2D9DBB]/40 text-[#2D9DBB] text-sm font-bold rounded-xl hover:border-[#2D9DBB] hover:bg-[#2D9DBB]/5 transition-all w-full justify-center"
+        >
+          <Plus size={14} /> Add GST
         </button>
       </div>
+
+      {/* Add GST form */}
+      <AnimatePresence>
+        {addOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="bg-white rounded-2xl border border-slate-100 p-5 mb-4">
+              <p className="text-sm font-black text-slate-900 mb-4">Add GST Details</p>
+
+              <div className="space-y-3">
+                {/* Label + GST Name */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">GST Label <span className="text-red-400">*</span></label>
+                    <input placeholder="e.g. Office, Warehouse" value={form.label} onChange={e => set('label', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">GST Name <span className="text-red-400">*</span></label>
+                    <input placeholder="Registered business name" value={form.gstName} onChange={e => set('gstName', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                </div>
+
+                {/* GST Number */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">GST Number <span className="text-red-400">*</span></label>
+                  <input placeholder="e.g. 27AADCB2230M1ZR" value={form.gstNo} onChange={e => set('gstNo', e.target.value)}
+                    className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all uppercase" />
+                </div>
+
+                {/* Pincode + Locality */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">Pincode</label>
+                    <input placeholder="Pincode" value={form.pincode} onChange={e => set('pincode', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">Locality</label>
+                    <input placeholder="Locality" value={form.locality} onChange={e => set('locality', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                </div>
+
+                {/* Address Area */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">Address (Area and Street)</label>
+                  <textarea placeholder="Address (Area and Street)" value={form.address} onChange={e => set('address', e.target.value)} rows={2}
+                    className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all resize-none" />
+                </div>
+
+                {/* City + State */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">City / District / Town</label>
+                    <input placeholder="City/District/Town" value={form.city} onChange={e => set('city', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">State</label>
+                    <select value={form.state} onChange={e => set('state', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all text-slate-700">
+                      <option value="">-- Select State --</option>
+                      {INDIAN_STATES.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Landmark + Alt Phone */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">Landmark (Optional)</label>
+                    <input placeholder="Landmark (Optional)" value={form.landmark} onChange={e => set('landmark', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">Alternate Phone (Optional)</label>
+                    <input placeholder="Alternate Phone (Optional)" value={form.altPhone} onChange={e => set('altPhone', e.target.value)}
+                      className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-[#2D9DBB] focus:ring-2 focus:ring-[#2D9DBB]/15 outline-none transition-all" />
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-3 pt-1">
+                  <button onClick={handleSave}
+                    className="px-6 py-2.5 bg-[#2D9DBB] hover:bg-[#1e7a94] text-white text-sm font-bold rounded-xl transition-colors">
+                    Save
+                  </button>
+                  <button onClick={() => { setAddOpen(false); setForm(EMPTY_GST) }}
+                    className="px-4 py-2.5 text-sm font-semibold text-[#2D9DBB] hover:underline transition-colors">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
@@ -238,36 +367,6 @@ function BankSection() {
   )
 }
 
-// ─── Addresses (standalone section) ──────────────────────────────────────────
-function AddressesSection() {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-100 p-5">
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm font-black text-slate-900">Manage Addresses</p>
-        <button className="flex items-center gap-1.5 text-xs font-bold text-[#2D9DBB] hover:underline"><Plus size={12} /> Add New</button>
-      </div>
-      {[
-        { tag: 'Office',    address: 'Shop 14, Electronics Market, Grant Road, Mumbai 400007', default: true  },
-        { tag: 'Warehouse', address: 'Plot 22, MIDC Industrial Area, Thane 400601',            default: false },
-      ].map((a, i) => (
-        <div key={i} className="flex items-start gap-3 border border-slate-200 rounded-xl p-4 mb-3">
-          <MapPin size={15} className="text-[#2D9DBB] mt-0.5 shrink-0" />
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-black text-[#2D9DBB] bg-[#2D9DBB]/10 px-2 py-0.5 rounded-lg uppercase">{a.tag}</span>
-              {a.default && <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-lg">Default</span>}
-            </div>
-            <p className="text-xs text-slate-600">{a.address}</p>
-          </div>
-          <div className="flex gap-2 shrink-0">
-            <button className="text-xs text-[#2D9DBB] font-semibold hover:underline">Edit</button>
-            <button className="text-xs text-red-400 font-semibold hover:underline">Remove</button>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 // ─── Main Profile Page ────────────────────────────────────────────────────────
 export default function ProfilePage() {
@@ -281,7 +380,6 @@ export default function ProfilePage() {
     personal:  <PersonalSection />,
     pan:       <PanSection />,
     gst:       <GstSection />,
-    addresses: <AddressesSection />,
     bank:      <BankSection />,
   }
 
@@ -344,14 +442,6 @@ export default function ProfilePage() {
               </div>
             ))}
 
-            {/* Dashboard link */}
-            <div className="border-t border-slate-100">
-              <Link to={user?.role === 'seller' ? '/dashboard/seller' : '/dashboard/buyer'}
-                className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-600 hover:text-[#2D9DBB] hover:bg-[#2D9DBB]/5 transition-all">
-                <span className="flex items-center gap-2"><LayoutDashboard size={15} /> My Dashboard</span>
-                <ChevronRight size={13} className="text-slate-300" />
-              </Link>
-            </div>
           </div>
         </aside>
 

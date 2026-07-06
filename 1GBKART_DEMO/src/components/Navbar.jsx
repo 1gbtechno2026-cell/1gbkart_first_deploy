@@ -2,10 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Search, ShoppingCart, Heart, Bell, User, ChevronDown, ChevronRight,
-  MapPin, Package, Headphones, Menu, X, Zap,
-  LayoutDashboard, Tag, Coins, LogOut, ShoppingBag,
-  Shield, CreditCard, Wallet, FileText,
+  Search, ShoppingCart, Heart, Bell, User, ChevronDown,
+  Package, Headphones, Menu, X, Zap,
+  LayoutDashboard, LogOut,
 } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
@@ -22,33 +21,21 @@ function Logo() {
 }
 
 // ─── Account Dropdown ─────────────────────────────────────────────────────────
-const PROFILE_SUB_ITEMS = [
-  { label: 'Personal Info',              icon: <User size={13} />,        to: '/profile' },
-  { label: 'PAN / TAN',                  icon: <FileText size={13} />,    to: '/profile' },
-  { label: 'My Address & GST',           icon: <MapPin size={13} />,      to: '/profile' },
-  { label: 'Security & Password',        icon: <Shield size={13} />,      to: '/profile' },
-  { label: 'Bank Details',               icon: <Wallet size={13} />,      to: '/profile' },
-]
-
 function AccountDropdown({ user, wishlist, logout, navigate }) {
   const [open, setOpen] = useState(false)
-  const [profileOpen, setProfileOpen] = useState(false)
   const ref = useRef(null)
 
   useEffect(() => {
     const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false)
-        setProfileOpen(false)
-      }
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const dashboardPath = user?.role === 'seller' ? '/dashboard/seller' : '/dashboard/buyer'
+  const dashboardPath = '/dashboard/buyer'
 
-  const close = () => { setOpen(false); setProfileOpen(false) }
+  const close = () => setOpen(false)
 
   if (!user) {
     return (
@@ -61,7 +48,7 @@ function AccountDropdown({ user, wishlist, logout, navigate }) {
 
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => { setOpen(o => !o); setProfileOpen(false) }}
+      <button onClick={() => setOpen(o => !o)}
         className="flex flex-col items-center px-3 py-1.5 rounded-xl hover:bg-[#2D9DBB]/8 transition-colors group">
         <div className="flex items-center gap-1">
           <div className="w-6 h-6 rounded-full bg-[#2D9DBB]/15 flex items-center justify-center">
@@ -76,87 +63,50 @@ function AccountDropdown({ user, wishlist, logout, navigate }) {
 
       <AnimatePresence>
         {open && (
-          <div className="absolute right-0 top-full mt-2 flex items-start gap-0 z-[200]">
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] border border-slate-100 overflow-hidden z-[200]"
+          >
+            {/* User info header */}
+            {/* <div className="px-4 py-3 border-b border-slate-100 bg-slate-50">
+              <p className="text-[10px] text-slate-400 font-medium">Signed in as</p>
+              <p className="text-sm font-black text-slate-900 truncate">{user.name}</p>
+            </div> */}
 
-            {/* Profile sub-flyout (appears to the left) */}
-            <AnimatePresence>
-              {profileOpen && (
-                <motion.div
-                  initial={{ opacity: 0, x: 10, scale: 0.97 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: 8, scale: 0.97 }}
-                  transition={{ duration: 0.15 }}
-                  className="w-52 bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] border border-slate-100 overflow-hidden mr-2"
-                >
-                  <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50">
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">My Profile</p>
-                  </div>
-                  <div className="py-1">
-                    {PROFILE_SUB_ITEMS.map(item => (
-                      <Link key={item.label} to={item.to} onClick={close}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB] transition-colors">
-                        <span className="text-slate-400">{item.icon}</span>
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div className="py-1">
+              {/* My Dashboard */}
+              <Link to={dashboardPath} onClick={close}
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB] transition-colors">
+                <LayoutDashboard size={14} className="text-slate-400" />
+                My Dashboard
+              </Link>
 
-            {/* Main dropdown */}
-            <motion.div
-              initial={{ opacity: 0, y: 8, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.97 }}
-              transition={{ duration: 0.15 }}
-              className="w-52 bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] border border-slate-100 overflow-hidden"
-            >
-              {/* User info header */}
-              <div className="px-4 py-3 border-b border-slate-100 bg-slate-50">
-                <p className="text-[10px] text-slate-400 font-medium">Signed in as</p>
-                <p className="text-sm font-black text-slate-900 truncate">{user.name}</p>
-                <span className="text-[10px] font-bold text-[#2D9DBB] capitalize">{user.role}</span>
-              </div>
+              {/* My Profile */}
+              <Link to="/profile" onClick={close}
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB] transition-colors">
+                <User size={14} className="text-slate-400" />
+                My Profile
+              </Link>
 
-              <div className="py-1">
-                {/* My Dashboard */}
-                <Link to={dashboardPath} onClick={close}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB] transition-colors">
-                  <LayoutDashboard size={14} className="text-slate-400" />
-                  My Dashboard
-                </Link>
+              {/* Notification */}
+              <Link to="/notifications" onClick={close}
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB] transition-colors">
+                <Bell size={14} className="text-slate-400" />
+                Notification
+              </Link>
+            </div>
 
-                {/* My Profile — triggers side flyout */}
-                <button
-                  onClick={() => setProfileOpen(o => !o)}
-                  className={`w-full flex items-center justify-between px-4 py-2.5 text-sm transition-colors ${profileOpen ? 'bg-[#2D9DBB]/8 text-[#2D9DBB]' : 'text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB]'}`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <User size={14} className="text-slate-400" />
-                    My Profile
-                  </span>
-                  <ChevronRight size={13} className={`transition-transform duration-200 ${profileOpen ? '-translate-x-0.5 text-[#2D9DBB]' : 'text-slate-300'}`} />
-                </button>
-
-                {/* Notification */}
-                <Link to="/notifications" onClick={close}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#2D9DBB]/8 hover:text-[#2D9DBB] transition-colors">
-                  <Bell size={14} className="text-slate-400" />
-                  Notification
-                </Link>
-              </div>
-
-              {/* Logout */}
-              <div className="border-t border-slate-100 py-1">
-                <button onClick={() => { logout(); navigate('/login'); close() }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors">
-                  <LogOut size={14} /> Logout
-                </button>
-              </div>
-            </motion.div>
-
-          </div>
+            {/* Logout */}
+            <div className="border-t border-slate-100 py-1">
+              <button onClick={() => { logout(); navigate('/login'); close() }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors">
+                <LogOut size={14} /> Logout
+              </button>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
@@ -201,15 +151,6 @@ export default function Navbar() {
       <div className="px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3">
         <div className="flex items-center gap-2 sm:gap-3 lg:gap-5 max-w-[1400px] mx-auto">
           <Logo />
-
-          {/* Deliver to */}
-          <button className="hidden lg:flex items-start gap-1.5 text-left hover:text-[#2D9DBB] transition-colors group flex-shrink-0">
-            <MapPin size={16} className="text-[#2D9DBB] mt-0.5" />
-            <div>
-              <p className="text-[10px] text-slate-400">Deliver to</p>
-              <p className="text-xs font-bold text-slate-800 group-hover:text-[#2D9DBB] transition-colors">Mumbai 400001</p>
-            </div>
-          </button>
 
           {/* Search */}
           <form onSubmit={handleSearch} className="flex-1 relative">

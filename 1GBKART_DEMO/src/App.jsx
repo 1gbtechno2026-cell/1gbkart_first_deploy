@@ -29,6 +29,7 @@ import ProfilePage from './pages/ProfilePage'
 import OrdersPage from './pages/OrdersPage'
 import WishlistPage from './pages/WishlistPage'
 import SupportPage from './pages/SupportPage'
+import NotificationsPage from './pages/NotificationsPage'
 
 import './index.css'
 
@@ -119,6 +120,7 @@ function AppRoutes() {
       <Route path="/orders" element={<OrdersPage />} />
       <Route path="/wishlist" element={<WishlistPage />} />
       <Route path="/support" element={<SupportPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
     </Routes>
   )
 }

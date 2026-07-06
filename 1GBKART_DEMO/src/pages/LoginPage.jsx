@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, Zap } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -15,24 +15,17 @@ function GoogleIcon() {
   )
 }
 
-const tabs = [
-  { id: 'buyer', label: 'Buyer / Customer', icon: '🛒', reg: '/register/buyer' },
-  { id: 'seller', label: 'Seller / Vendor', icon: '🏪', reg: '/register/seller' },
-]
-
 export default function LoginPage() {
-  const [tab, setTab] = useState('buyer')
   const [mode, setMode] = useState('signin')
   const [showPass, setShowPass] = useState(false)
   const [form, setForm] = useState({ email: '', password: '' })
   const navigate = useNavigate()
   const { login } = useAuth()
-  const active = tabs.find(t => t.id === tab)
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    login(tab)
-    navigate(tab === 'seller' ? '/dashboard/seller' : '/dashboard/buyer')
+    login('buyer')
+    navigate('/')
   }
 
   return (
@@ -55,7 +48,6 @@ export default function LoginPage() {
           transition={{ duration: 0.4 }}
           className="w-full max-w-md"
         >
-          {/* Card */}
           <div className="bg-white rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-slate-100 overflow-hidden">
             {/* Header */}
             <div className="bg-gradient-to-br from-[#092533] to-[#2D9DBB] px-6 py-8 text-center">
@@ -67,22 +59,7 @@ export default function LoginPage() {
             </div>
 
             <div className="p-6">
-              {/* Role tabs */}
-              <div className="flex gap-1 bg-slate-100 rounded-xl p-1 mb-6">
-                {tabs.map(t => (
-                  <button
-                    key={t.id}
-                    onClick={() => setTab(t.id)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
-                      tab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-                    }`}
-                  >
-                    <span>{t.icon}</span> {t.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Mode toggle */}
+              {/* Sign In / Sign Up toggle */}
               <div className="flex gap-1 mb-6">
                 {['signin', 'signup'].map(m => (
                   <button
@@ -169,8 +146,8 @@ export default function LoginPage() {
               {mode === 'signin' && (
                 <p className="text-center text-xs text-slate-500 mt-4">
                   New to 1GBKART?{' '}
-                  <Link to={active.reg} className="text-[#2D9DBB] font-bold hover:underline">
-                    Register as {tab === 'buyer' ? 'Buyer' : 'Seller'} →
+                  <Link to="/register/buyer" className="text-[#2D9DBB] font-bold hover:underline">
+                    Create an account →
                   </Link>
                 </p>
               )}
