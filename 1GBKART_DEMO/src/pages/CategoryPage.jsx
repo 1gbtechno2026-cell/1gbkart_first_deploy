@@ -5,7 +5,7 @@ import { SlidersHorizontal, ChevronDown, X, ArrowUpDown, Search } from 'lucide-r
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 import { useCart } from '../context/CartContext'
-import { products } from '../data/products'
+import { products, categories } from '../data/products'
 
 const SORT_OPTIONS = [
   { id: 'popular', label: 'Most Popular' },
@@ -108,12 +108,16 @@ export default function CategoryPage() {
   const [search, setSearch] = useState('')
   const [compareList, setCompareList] = useState([])
 
-  const categoryLabel = slug
-    ? slug.split('-').map(w => w[0]?.toUpperCase() + w.slice(1)).join(' ')
-    : 'All Products'
+  const catData = categories.find(c => c.slug === slug)
+  const categoryLabel = slug === 'all' || !slug ? 'All Products' : (catData?.name ?? slug)
 
   const filtered = useMemo(() => {
     let list = [...products]
+
+    // Filter by category slug — 'all' or unknown slugs show everything
+    if (slug && slug !== 'all' && catData) {
+      list = list.filter(p => p.category === catData.name)
+    }
 
     if (search) list = list.filter(p =>
       p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -133,7 +137,7 @@ export default function CategoryPage() {
       case 'newest': return list.sort((a, b) => b.id - a.id)
       default: return list.sort((a, b) => b.reviews - a.reviews)
     }
-  }, [filters, sort, search])
+  }, [filters, sort, search, slug, catData])
 
   const toggleCompare = (id) => {
     setCompareList(c => c.includes(id) ? c.filter(x => x !== id) : c.length < 3 ? [...c, id] : c)
@@ -260,9 +264,7 @@ export default function CategoryPage() {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
                 {filtered.map(p => (
-                  <Link key={p.id} to={`/product/${p.id}`} className="contents">
-                    <ProductCard product={p} onQuickView={setQuickView} />
-                  </Link>
+                  <ProductCard key={p.id} product={p} onQuickView={setQuickView} />
                 ))}
               </div>
             )}

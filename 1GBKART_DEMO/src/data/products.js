@@ -1,10 +1,10 @@
 // Categories — exactly as requested by the user
 export const categories = [
-  { id: 1, name: 'Mobile Phones',   icon: '📱', gradient: 'from-blue-500 to-cyan-400',   color: '#3B82F6' },
-  { id: 2, name: 'TV',              icon: '📺', gradient: 'from-slate-700 to-slate-500',  color: '#475569' },
-  { id: 3, name: 'Laptop',          icon: '💻', gradient: 'from-indigo-500 to-blue-400',  color: '#6366F1' },
-  { id: 4, name: 'Neckband',        icon: '🎵', gradient: 'from-purple-500 to-violet-400',color: '#A855F7' },
-  { id: 5, name: 'Earphones',       icon: '🎧', gradient: 'from-teal-500 to-cyan-400',    color: '#14B8A6' },
+  { id: 1, name: 'Mobile Phones', slug: 'mobile-phones', icon: '📱', gradient: 'from-blue-500 to-cyan-400',    color: '#3B82F6' },
+  { id: 2, name: 'TV',            slug: 'tv',            icon: '📺', gradient: 'from-slate-700 to-slate-500',  color: '#475569' },
+  { id: 3, name: 'Laptop',        slug: 'laptop',        icon: '💻', gradient: 'from-indigo-500 to-blue-400',  color: '#6366F1' },
+  { id: 4, name: 'Neckband',      slug: 'neckband',      icon: '🎵', gradient: 'from-purple-500 to-violet-400',color: '#A855F7' },
+  { id: 5, name: 'Earphones',     slug: 'earphones',     icon: '🎧', gradient: 'from-teal-500 to-cyan-400',    color: '#14B8A6' },
 ]
 
 export const brands = [
