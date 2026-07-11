@@ -44,11 +44,13 @@ export default function ProductPage() {
   // Build image gallery from product (duplicate image for demo multi-shot)
   const images = [product.image, product.image, product.image]
 
-  // Build variants from product features (color / storage splits)
   const VARIANTS = [
-    { label: product.color || 'Variant 1', storage: product.storage, price: product.price },
-    { label: 'Black', storage: product.storage, price: Math.round(product.price * 1.05) },
-    { label: 'White', storage: '256 GB', price: Math.round(product.price * 1.12) },
+    { label: '4GB + 64GB',   price: Math.round(product.price * 0.82) },
+    { label: '4GB + 128GB',  price: Math.round(product.price * 0.91) },
+    { label: '8GB + 128GB',  price: product.price },
+    { label: '8GB + 256GB',  price: Math.round(product.price * 1.12) },
+    { label: '12GB + 256GB', price: Math.round(product.price * 1.25) },
+    { label: '12GB + 512GB', price: Math.round(product.price * 1.40) },
   ]
 
   const currentVariant = VARIANTS[selectedVariant]
@@ -181,7 +183,7 @@ export default function ProductPage() {
 
             {/* Variants */}
             <div>
-              <p className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Model / Variant</p>
+              <p className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">RAM + Storage</p>
               <div className="flex flex-wrap gap-2">
                 {VARIANTS.map((v, i) => (
                   <button
@@ -193,7 +195,7 @@ export default function ProductPage() {
                         : 'border-slate-200 text-slate-600 hover:border-slate-300'
                     }`}
                   >
-                    {v.label} · {v.storage}
+                    {v.label}
                   </button>
                 ))}
               </div>

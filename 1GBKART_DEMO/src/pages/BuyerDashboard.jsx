@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ShoppingBag, Wallet, Coins, Tag, User, LogOut, Download,
+  ShoppingBag, Coins, Tag, User, LogOut, Download,
   Search, Plus, X, ChevronDown, Eye, Calendar, Filter,
   TrendingUp, CheckCircle2, Clock, XCircle, RotateCcw,
-  CreditCard, Building2, History, Menu,
+  History, Menu,
 } from 'lucide-react'
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
@@ -19,13 +19,6 @@ const ORDERS = [
   { no: 7,  orderId: '1GBK-2026-00510', date: '2026-05-12', product: 'POCO M7 Pro 128GB × 8',   imei: '990000862471854', status: 'Returned',   amount: 135920 },
 ]
 
-const TRANSACTIONS = [
-  { date: '2026-06-20', desc: 'Refund – ORD-00620',    type: 'credit', amount: 199800 },
-  { date: '2026-06-18', desc: 'Added via Net Banking',  type: 'credit', amount: 500000 },
-  { date: '2026-06-15', desc: 'Order payment',          type: 'debit',  amount: 268500 },
-  { date: '2026-06-10', desc: 'Order payment',          type: 'debit',  amount: 249900 },
-  { date: '2026-06-04', desc: 'Order payment',          type: 'debit',  amount: 49800  },
-]
 
 const COINS_HISTORY = [
   { date: '2026-06-20', desc: 'Earned on order ORD-00841',  type: 'earned',   coins: 380  },
@@ -52,7 +45,6 @@ const STATUS_STYLE = {
 
 const NAV = [
   { id: 'orders',   label: 'Order Info',      icon: <ShoppingBag size={16} /> },
-  { id: 'wallet',   label: 'Wallet',          icon: <Wallet size={16} />      },
   { id: 'coins',    label: 'Loyalty Coins',   icon: <Coins size={16} />       },
   { id: 'coupons',  label: 'Coupons',         icon: <Tag size={16} />         },
   { id: 'account',  label: 'Account Info',    icon: <User size={16} />        },
@@ -174,110 +166,6 @@ function OrdersSection() {
   )
 }
 
-// ─── Section: Wallet ─────────────────────────────────────────────────────────
-function WalletSection() {
-  const [addMoneyOpen, setAddMoneyOpen] = useState(false)
-  const [addBankOpen, setAddBankOpen] = useState(false)
-  const [amount, setAmount] = useState('')
-
-  const balance = TRANSACTIONS.reduce((s, t) => t.type === 'credit' ? s + t.amount : s - t.amount, 0)
-
-  return (
-    <div className="space-y-5">
-      {/* Balance card */}
-      <div className="bg-gradient-to-br from-[#092533] to-[#2D9DBB] rounded-2xl p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs text-white/60 mb-1">Available Wallet Balance</p>
-          <p className="text-3xl font-black">₹{balance.toLocaleString()}</p>
-          <p className="text-xs text-white/60 mt-1">Last updated: 20 Jun 2026</p>
-        </div>
-        <div className="flex gap-2">
-          <button onClick={() => setAddMoneyOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold rounded-xl transition-all">
-            <Plus size={13} /> Add Money
-          </button>
-          <button onClick={() => setAddBankOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold rounded-xl transition-all">
-            <Building2 size={13} /> Add Bank
-          </button>
-        </div>
-      </div>
-
-      {/* Saved banks */}
-      <div className="bg-white rounded-2xl border border-slate-100 p-4">
-        <p className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-          <CreditCard size={14} className="text-[#2D9DBB]" /> My Banks
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {[
-            { bank: 'HDFC Bank', acc: '••••4521', ifsc: 'HDFC0001234', type: 'Savings' },
-            { bank: 'SBI',       acc: '••••7890', ifsc: 'SBIN0005678', type: 'Current' },
-          ].map(b => (
-            <div key={b.acc} className="flex items-center gap-3 border border-slate-200 rounded-xl px-4 py-3">
-              <div className="w-8 h-8 rounded-lg bg-[#2D9DBB]/10 flex items-center justify-center">
-                <Building2 size={14} className="text-[#2D9DBB]" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-800">{b.bank}</p>
-                <p className="text-[10px] text-slate-400">{b.acc} · {b.type}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Transaction history */}
-      <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
-          <History size={14} className="text-[#2D9DBB]" />
-          <p className="text-sm font-bold text-slate-800">Transaction History</p>
-        </div>
-        <ToolBar search="" setSearch={() => {}} dateRange="All time"
-          onDownloadPDF={() => {}} onDownloadExcel={() => {}} />
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <TableHeader columns={['Date', 'Description', 'Type', 'Amount']} />
-            <tbody>
-              {TRANSACTIONS.map((t, i) => (
-                <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">
-                  <td className="px-4 py-3 text-xs text-slate-500">{t.date}</td>
-                  <td className="px-4 py-3 text-xs text-slate-700">{t.desc}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-[10px] font-bold px-2 py-1 rounded-lg capitalize ${t.type === 'credit' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
-                      {t.type}
-                    </span>
-                  </td>
-                  <td className={`px-4 py-3 text-xs font-black ${t.type === 'credit' ? 'text-green-600' : 'text-red-500'}`}>
-                    {t.type === 'credit' ? '+' : '-'}₹{t.amount.toLocaleString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Add Money Modal */}
-      <AnimatePresence>
-        {addMoneyOpen && (
-          <Modal title="Add Money to Wallet" onClose={() => setAddMoneyOpen(false)}>
-            <p className="text-xs text-slate-500 mb-3">Amount will be credited to your 1GBKART wallet</p>
-            <input type="number" placeholder="Enter amount (₹)" value={amount} onChange={e => setAmount(e.target.value)}
-              className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm mb-3 focus:border-[#2D9DBB] outline-none" />
-            {['UPI', 'Net Banking', 'Card'].map(m => (
-              <label key={m} className="flex items-center gap-2 mb-2 cursor-pointer">
-                <input type="radio" name="addMoneyMethod" className="accent-[#2D9DBB]" /> <span className="text-sm">{m}</span>
-              </label>
-            ))}
-            <button className="w-full py-3 mt-2 bg-[#2D9DBB] text-white font-bold rounded-xl hover:bg-[#1e7a94] transition-colors text-sm">
-              Proceed to Pay
-            </button>
-          </Modal>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
 
 // ─── Section: Loyalty Coins ──────────────────────────────────────────────────
 function CoinsSection() {
@@ -441,23 +329,6 @@ function AccountSection() {
   )
 }
 
-// ─── Modal helper ─────────────────────────────────────────────────────────────
-function Modal({ title, onClose, children }) {
-  return (
-    <>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        onClick={onClose} className="fixed inset-0 bg-black/40 z-50" />
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-        className="fixed inset-x-4 top-1/2 -translate-y-1/2 max-w-md mx-auto bg-white rounded-2xl shadow-2xl z-50 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <p className="font-black text-slate-900">{title}</p>
-          <button onClick={onClose}><X size={18} className="text-slate-400" /></button>
-        </div>
-        {children}
-      </motion.div>
-    </>
-  )
-}
 
 // ─── Main Dashboard ──────────────────────────────────────────────────────────
 export default function BuyerDashboard() {
@@ -466,18 +337,16 @@ export default function BuyerDashboard() {
   const navigate = useNavigate()
 
   const totalSpend   = ORDERS.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.amount, 0)
-  const walletBal    = TRANSACTIONS.reduce((s, t) => t.type === 'credit' ? s + t.amount : s - t.amount, 0)
   const coinBalance  = COINS_HISTORY.reduce((s, c) => s + c.coins, 0)
   const activeCoupons = COUPONS.filter(c => c.status === 'active').length
 
   const STATS = [
-    { icon: <ShoppingBag size={18} />, label: 'Total Orders',      value: ORDERS.length,                sub: `${ORDERS.filter(o=>o.status==='Delivered').length} delivered` },
-    { icon: <Wallet size={18} />,      label: 'Wallet Balance',     value: `₹${walletBal.toLocaleString()}`, sub: 'Available balance',  color: '#2f9e44' },
-    { icon: <Coins size={18} />,       label: 'Loyalty Coins',      value: `🪙 ${coinBalance}`,          sub: '= ₹' + coinBalance + ' savings', color: '#f59e0b' },
-    { icon: <Tag size={18} />,         label: 'Active Coupons',     value: activeCoupons,                sub: 'Ready to use',        color: '#8b5cf6' },
+    { icon: <ShoppingBag size={18} />, label: 'Total Orders',   value: ORDERS.length,       sub: `${ORDERS.filter(o=>o.status==='Delivered').length} delivered` },
+    { icon: <Coins size={18} />,       label: 'Loyalty Coins',  value: `🪙 ${coinBalance}`, sub: '= ₹' + coinBalance + ' savings', color: '#f59e0b' },
+    { icon: <Tag size={18} />,         label: 'Active Coupons', value: activeCoupons,       sub: 'Ready to use',        color: '#8b5cf6' },
   ]
 
-  const CONTENT = { orders: <OrdersSection />, wallet: <WalletSection />, coins: <CoinsSection />, coupons: <CouponsSection />, account: <AccountSection /> }
+  const CONTENT = { orders: <OrdersSection />, coins: <CoinsSection />, coupons: <CouponsSection />, account: <AccountSection /> }
 
   return (
     <div className="min-h-screen bg-[#f8fafc] flex flex-col">
