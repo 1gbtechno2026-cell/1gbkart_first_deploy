@@ -1,7 +1,10 @@
 import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { categories } from '../../data/products'
+
+const MotionLink = motion(Link)
 
 export default function CategoryCarousel() {
   const ref = useRef(null)
@@ -33,8 +36,9 @@ export default function CategoryCarousel() {
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {categories.map((cat, i) => (
-          <motion.button
+          <MotionLink
             key={cat.id}
+            to={`/category/${cat.slug}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -49,7 +53,7 @@ export default function CategoryCarousel() {
             <span className="text-[11px] sm:text-xs font-semibold text-slate-700 group-hover:text-[#2D9DBB] transition-colors whitespace-nowrap">
               {cat.name}
             </span>
-          </motion.button>
+          </MotionLink>
         ))}
       </div>
     </div>

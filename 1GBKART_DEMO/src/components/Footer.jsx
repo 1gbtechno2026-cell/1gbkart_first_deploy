@@ -3,16 +3,8 @@ import { Mail, Phone, MapPin, Globe, MessageCircle, Share2, Play, Shield, Truck,
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2 select-none">
-      <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
-        <path d="M4 10h3l3.5 14h16l3.5-14H34" stroke="#2D9DBB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-        <circle cx="14" cy="30" r="2.2" fill="#2D9DBB"/>
-        <circle cx="26" cy="30" r="2.2" fill="#2D9DBB"/>
-        <path d="M27 6l-4 4h3v6h2V10h3L27 6z" fill="#2D9DBB"/>
-      </svg>
-      <span className="font-black text-lg text-white">
-        <span className="text-[#B8BDC9]">1GB</span><span className="text-[#2D9DBB]">KART</span>
-      </span>
+    <div className="bg-white rounded-2xl px-4 py-2 inline-flex items-center select-none">
+      <img src="/LOGO_PNG .png" alt="1GB KART" className="h-10 object-contain" />
     </div>
   )
 }

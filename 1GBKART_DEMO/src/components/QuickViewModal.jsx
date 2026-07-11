@@ -3,7 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Zap, Heart, Star, Truck, Shield, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 
-const storageOptions = ['64 GB', '128 GB', '256 GB', '512 GB', '1 TB']
+const variantOptions = [
+  { label: '4GB + 64GB',   multiplier: 0.82 },
+  { label: '4GB + 128GB',  multiplier: 0.91 },
+  { label: '8GB + 128GB',  multiplier: 1.00 },
+  { label: '8GB + 256GB',  multiplier: 1.12 },
+  { label: '12GB + 256GB', multiplier: 1.25 },
+  { label: '12GB + 512GB', multiplier: 1.40 },
+]
 const colorOptions = ['#1C1C1E', '#E8E1D9', '#2C4F6A', '#4A7C59']
 
 export default function QuickViewModal() {
@@ -11,7 +18,7 @@ export default function QuickViewModal() {
   const [qty, setQty] = useState(1)
   const [activeImg, setActiveImg] = useState(0)
   const [selectedColor, setSelectedColor] = useState(0)
-  const [selectedSize, setSelectedSize] = useState(2)
+  const [selectedVariant, setSelectedVariant] = useState(2)
 
   if (!product) return null
 
@@ -112,7 +119,7 @@ export default function QuickViewModal() {
 
               {/* Price */}
               <div className="flex items-baseline gap-3">
-                <span className="text-2xl font-black text-slate-900">₹{product.price.toLocaleString()}</span>
+                <span className="text-2xl font-black text-slate-900">₹{Math.round(product.price * variantOptions[selectedVariant].multiplier).toLocaleString()}</span>
                 <span className="text-sm text-slate-400 line-through">₹{product.mrp.toLocaleString()}</span>
                 <span className="text-sm font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-lg">{product.discount}% OFF</span>
               </div>
@@ -129,14 +136,14 @@ export default function QuickViewModal() {
                 </div>
               </div>
 
-              {/* Storage */}
+              {/* RAM + Storage */}
               <div>
-                <p className="text-xs font-bold text-slate-600 mb-2">Storage</p>
+                <p className="text-xs font-bold text-slate-600 mb-2">RAM + Storage</p>
                 <div className="flex flex-wrap gap-2">
-                  {storageOptions.map((s, i) => (
-                    <button key={s} onClick={() => setSelectedSize(i)}
-                      className={`px-3 h-9 rounded-lg text-xs font-bold border-2 transition-all ${selectedSize === i ? 'border-[#2D9DBB] bg-[#2D9DBB]/10 text-[#2D9DBB]' : 'border-slate-200 text-slate-600 hover:border-[#2D9DBB]'}`}>
-                      {s}
+                  {variantOptions.map((v, i) => (
+                    <button key={v.label} onClick={() => setSelectedVariant(i)}
+                      className={`px-3 h-9 rounded-lg text-xs font-bold border-2 transition-all ${selectedVariant === i ? 'border-[#2D9DBB] bg-[#2D9DBB]/10 text-[#2D9DBB]' : 'border-slate-200 text-slate-600 hover:border-[#2D9DBB]'}`}>
+                      {v.label}
                     </button>
                   ))}
                 </div>
