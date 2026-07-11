@@ -19,12 +19,10 @@ import BottomNav from './components/BottomNav'
 
 import LoginPage from './pages/LoginPage'
 import BuyerRegisterPage from './pages/BuyerRegisterPage'
-import SellerRegisterPage from './pages/SellerRegisterPage'
 import CategoryPage from './pages/CategoryPage'
 import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
 import BuyerDashboard from './pages/BuyerDashboard'
-import SellerDashboard from './pages/SellerDashboard'
 import ProfilePage from './pages/ProfilePage'
 import OrdersPage from './pages/OrdersPage'
 import WishlistPage from './pages/WishlistPage'
@@ -110,12 +108,10 @@ function AppRoutes() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register/buyer" element={<BuyerRegisterPage />} />
-      <Route path="/register/seller" element={<SellerRegisterPage />} />
       <Route path="/category/:slug" element={<CategoryPage />} />
       <Route path="/product/:id" element={<ProductPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/dashboard/buyer" element={<BuyerDashboard />} />
-      <Route path="/dashboard/seller" element={<SellerDashboard />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/orders" element={<OrdersPage />} />
       <Route path="/wishlist" element={<WishlistPage />} />
